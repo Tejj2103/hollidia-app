@@ -1,23 +1,34 @@
-import { Stack } from 'expo-router';
-
-import { StyleSheet, View } from 'react-native';
-
-import { ScreenContent } from '~/components/ScreenContent';
+import { Container } from '~/components/Container';
+import { FlatList } from 'react-native';
+import { PROPERTIES } from '~/core/constants/data';
+import Card from '~/components/home/card';
+import Discovery from '~/components/home/discovery';
+import MainHeader from '~/components/home/main-header';
+import { useQuery } from '@tanstack/react-query';
+import { client } from '~/core/api/client';
+import LoadingIndicator from '~/components/loading-indicator';
 
 export default function Home() {
+  const { data, isLoading } = useQuery({
+    queryKey: ['properties'],
+    queryFn: async () => {
+      const response = await client.get('/properties');
+      return response.data.properties;
+    },
+  });
+  if (isLoading) {
+    return <LoadingIndicator />
+  }
   return (
-    <>
-      <Stack.Screen options={{ title: 'Tab One' }} />
-      <View style={styles.container}>
-        <ScreenContent path="app/(tabs)/index.tsx" title="Tab One" />
-      </View>
-    </>
+    <Container>
+      <MainHeader />
+      <FlatList
+        data={data}
+        ListHeaderComponent={<Discovery properties={PROPERTIES} />}
+        renderItem={({ item }) => <Card property={item} />}
+        keyExtractor={(item) => item.id}
+      />
+    </Container>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 24,
-  },
-});
